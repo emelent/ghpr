@@ -980,13 +980,17 @@ func TestLOpensFileFromPanel(t *testing.T) {
 	}
 }
 
-func TestHLBetweenTreeAndDiff(t *testing.T) {
+func TestSwitchBetweenTreeAndDiff(t *testing.T) {
 	m := newTreeModel(t)
-	// h in the diff focuses the file tree (and shows it if hidden).
+	// h in the diff only scrolls; ; focuses the file tree (and shows it if hidden).
 	m.showFiles = false
 	m.handleKey(tea.KeyPressMsg{Code: 'h', Text: "h"})
+	if m.filesFocused || m.showFiles {
+		t.Fatal("h should not leave the diff")
+	}
+	m.handleKey(tea.KeyPressMsg{Code: ';', Text: ";"})
 	if !m.filesFocused || !m.showFiles || m.fileIdx != 0 {
-		t.Fatalf("h should focus the tree without changing file: focused=%v show=%v idx=%d", m.filesFocused, m.showFiles, m.fileIdx)
+		t.Fatalf("; should focus the tree without changing file: focused=%v show=%v idx=%d", m.filesFocused, m.showFiles, m.fileIdx)
 	}
 	// l on a file in the tree opens it and returns to the diff.
 	m.treeSel = "internal/ui/render.go"
@@ -995,7 +999,7 @@ func TestHLBetweenTreeAndDiff(t *testing.T) {
 		t.Fatalf("l on a file should open it: focused=%v file=%s", m.filesFocused, m.files[m.fileIdx].Path())
 	}
 	// l on a collapsed directory expands it and keeps focus in the tree.
-	m.handleKey(tea.KeyPressMsg{Code: 'h', Text: "h"})
+	m.handleKey(tea.KeyPressMsg{Code: ';', Text: ";"})
 	m.collapsed["internal/ui"] = true
 	m.rebuildTree()
 	m.treeSel = "internal/ui"
@@ -1103,7 +1107,7 @@ func TestHorizontalScroll(t *testing.T) {
 	if m.hscroll != m.maxHScroll() || m.filesFocused || m.fileIdx != 0 {
 		t.Fatal("l at the right edge does nothing")
 	}
-	// h pans back; only at the left edge does it go to the file tree.
+	// h pans back and stops at the left edge.
 	for i := 0; i < 20 && m.hscroll > 0; i++ {
 		press("h")
 		if m.filesFocused {
@@ -1114,11 +1118,10 @@ func TestHorizontalScroll(t *testing.T) {
 		t.Fatal("h should return to the left edge")
 	}
 	press("h")
-	if !m.filesFocused {
-		t.Fatal("h at the left edge focuses the file tree")
+	if m.filesFocused || m.hscroll != 0 {
+		t.Fatal("h at the left edge does nothing")
 	}
 	// Split view pans both halves; switching layout resets the offset.
-	m.filesFocused = false
 	press("l")
 	press("s")
 	if m.hscroll != 0 || !m.split {
@@ -1133,7 +1136,7 @@ func TestHorizontalScroll(t *testing.T) {
 			t.Fatalf("width drift while scrolled: %q", ansi.Strip(l))
 		}
 	}
-	// A file without overflow (in unified view): l does nothing, h goes straight to the tree.
+	// A file without overflow (in unified view): l and h do nothing.
 	m.split = false
 	m.hscroll = 0
 	m.pending = 1
@@ -1146,8 +1149,8 @@ func TestHorizontalScroll(t *testing.T) {
 		t.Fatal("no overflow, no scroll")
 	}
 	press("h")
-	if !m.filesFocused {
-		t.Fatal("h without overflow focuses the tree")
+	if m.filesFocused || m.hscroll != 0 {
+		t.Fatal("h without overflow does nothing")
 	}
 }
 

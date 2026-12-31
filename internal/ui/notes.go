@@ -223,7 +223,6 @@ func (m *Model) handleNotesKey(key string) (tea.Model, tea.Cmd) {
 	switch key {
 	case "esc", "A", "q":
 		m.screen = screenDiff
-		m.backTo = screenDiff
 	case "j", "down":
 		if m.ntIdx+1 < len(m.notes) {
 			m.ntIdx++
@@ -247,7 +246,6 @@ func (m *Model) handleNotesKey(key string) (tea.Model, tea.Cmd) {
 			save := m.saveNotes()
 			if len(m.notes) == 0 {
 				m.screen = screenDiff
-				m.backTo = screenDiff
 				return m, tea.Batch(save, m.setStatus("Last note removed", false))
 			}
 			return m, save
@@ -262,7 +260,7 @@ func (m *Model) handleNotesKey(key string) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// openNote jumps to the selected note in the diff; h there comes back.
+// openNote jumps to the selected note in the diff.
 func (m *Model) openNote() tea.Cmd {
 	if m.ntIdx >= len(m.notes) {
 		return nil
@@ -279,7 +277,6 @@ func (m *Model) openNote() tea.Cmd {
 		return m.setStatus("Noted file is no longer in the diff: "+nt.path, true)
 	}
 	m.screen = screenDiff
-	m.backTo = screenNotes
 	m.filesFocused = false
 	cmd := m.selectFile(fi)
 	for i := range m.rows {

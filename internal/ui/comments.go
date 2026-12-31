@@ -179,7 +179,6 @@ func (m *Model) resolvedHidden() int {
 // closeComments returns to the diff.
 func (m *Model) closeComments() {
 	m.screen = screenDiff
-	m.backTo = screenDiff
 }
 
 // handleCommentsKey drives the comments screen.
@@ -281,8 +280,7 @@ func (m *Model) handleCommentsSearchKey(key string, msg tea.KeyPressMsg) (tea.Mo
 	return m, nil
 }
 
-// openCommentThread shows the selected thread in the diff; h there comes
-// back to this list.
+// openCommentThread shows the selected thread in the diff.
 func (m *Model) openCommentThread() tea.Cmd {
 	if m.cmIdx >= len(m.cmThreads) {
 		return nil
@@ -299,7 +297,6 @@ func (m *Model) openCommentThread() tea.Cmd {
 		return m.setStatus("Thread's file is not in the diff: "+t.Path, true)
 	}
 	m.screen = screenDiff
-	m.backTo = screenComments
 	m.filesFocused = false
 	cmd := m.selectFile(fi)
 	for i := range m.rows {

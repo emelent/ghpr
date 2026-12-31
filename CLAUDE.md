@@ -41,7 +41,7 @@ internal/claude      `claude -p --output-format json` wrapper (Ask, --resume for
 
 One `Model` holds everything. Two orthogonal state axes decide what a key or mouse event does:
 
-- `screen`: `screenPicker` (PR list, a bubbles `list.Model`), `screenDiff`, `screenComments` (open threads, with `/` filtering, `r` replying through `overlayInput` below the list and `x` resolving), `screenNotes`, `screenChats` (saved Claude conversations, chats.go). Note `screenPicker` is the zero value; never test "came from a list" with `!= screenDiff`, use `hasBack()`.
+- `screen`: `screenPicker` (PR list, a bubbles `list.Model`), `screenDiff`, `screenComments` (open threads, with `/` filtering, `r` replying through `overlayInput` below the list and `x` resolving), `screenNotes`, `screenChats` (saved Claude conversations, chats.go). Note `screenPicker` is the zero value, so an unset `screen` means the PR list, not the diff.
 - `overlay` (diff screen only): `overlayInput` (textarea for comments/reviews/merge message), `overlayReview`, `overlayMerge`, `overlayState` (close/reopen), `overlayDelete`/`overlayEdit` (comment picker), `overlaySearch`, `overlayFiles` (fuzzy file picker), `overlayGlobal` (all-files search), `overlayNote`, `overlayHelp`, `overlayAnswer` (Claude's answer panel below the diff, ask.go).
 
 `Update` handles messages; `handleKey` dispatches by screen, then overlay, then file-panel focus, then the diff switch. `view()` composes header + body + status bar; overlays either replace the right pane (help, file picker, global search) or sit below the diff (input).

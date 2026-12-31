@@ -40,7 +40,6 @@ func (m *Model) handleChatsKey(key string) (tea.Model, tea.Cmd) {
 	switch key {
 	case "esc", "P", "q":
 		m.screen = screenDiff
-		m.backTo = screenDiff
 	case "j", "down":
 		if m.chIdx+1 < len(m.chats) {
 			m.chIdx++
@@ -61,7 +60,6 @@ func (m *Model) handleChatsKey(key string) (tea.Model, tea.Cmd) {
 			save := m.saveChats()
 			if len(m.chats) == 0 {
 				m.screen = screenDiff
-				m.backTo = screenDiff
 				return m, tea.Batch(save, m.setStatus("Last conversation removed", false))
 			}
 			return m, save
@@ -77,7 +75,7 @@ func (m *Model) handleChatsKey(key string) (tea.Model, tea.Cmd) {
 }
 
 // openChat shows the selected conversation in the answer panel, with the
-// diff at the lines it is about; h there comes back to the list.
+// diff at the lines it is about.
 func (m *Model) openChat() tea.Cmd {
 	if m.chIdx >= len(m.chats) {
 		return nil
@@ -85,7 +83,6 @@ func (m *Model) openChat() tea.Cmd {
 	c := m.chats[m.chIdx]
 	m.chatID = c.ID
 	m.screen = screenDiff
-	m.backTo = screenChats
 	m.filesFocused = false
 	m.overlay = overlayAnswer
 	m.askScroll = -1

@@ -102,7 +102,7 @@ func TestLineNotes(t *testing.T) {
 		t.Fatalf("split mode should show both marks, found %d", found)
 	}
 	press("s")
-	// A lists marks; l jumps, h returns, d removes, esc closes.
+	// A lists marks; l jumps, A returns, d removes, esc closes.
 	m.cursor = 0
 	press("A")
 	if m.screen != screenNotes || len(m.notes) != 2 {
@@ -116,12 +116,16 @@ func TestLineNotes(t *testing.T) {
 	}
 	press("j")
 	press("l")
-	if m.screen != screenDiff || m.backTo != screenNotes || m.cursor != 3 {
+	if m.screen != screenDiff || m.cursor != 3 {
 		t.Fatalf("l should jump to the removed line: screen=%v cursor=%d", m.screen, m.cursor)
 	}
 	press("h")
+	if m.screen != screenDiff || m.filesFocused {
+		t.Fatalf("h should stay in the diff: screen=%v", m.screen)
+	}
+	press("A")
 	if m.screen != screenNotes || m.ntIdx != 1 {
-		t.Fatalf("h returns to the marks: screen=%v idx=%d", m.screen, m.ntIdx)
+		t.Fatalf("A returns to the marks: screen=%v idx=%d", m.screen, m.ntIdx)
 	}
 	press("k")
 	press("enter")
@@ -138,7 +142,7 @@ func TestLineNotes(t *testing.T) {
 		t.Fatalf("d should remove the first mark: %+v", m.notes)
 	}
 	press("esc")
-	if m.screen != screenDiff || m.hasBack() {
+	if m.screen != screenDiff {
 		t.Fatal("esc closes the notes screen")
 	}
 	// a on a marked line removes it; removing the last mark from the list

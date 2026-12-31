@@ -113,7 +113,7 @@ Press `?` inside the app for this list.
 | `]` / `[` | Next / previous file |
 | `ctrl+p`, `/` in the file list | Fuzzy-find a file. Type part of the path (spaces are ignored, so `cmd main` finds `cmd/x/main.go`), `↑`/`↓` or `ctrl+j`/`ctrl+k` choose, `enter` opens, `esc` cancels |
 | `l` | Scroll the diff right when lines are wider than the pane; in the file tree, open the selected file |
-| `h` | Scroll the diff back left; at the left edge, move focus to the file tree |
+| `h` | Scroll the diff back left; in the file tree, collapse the directory or go to its parent |
 | `J` / `K` | Next / previous change in the file |
 | `n` / `N` | Next / previous review thread (crosses files); next / previous match while a search is active |
 | `/` | Search the current file, ignoring case. The cursor follows as you type; `enter` keeps the match, `esc` goes back. Hits are highlighted and `n` / `N` step through them; `esc` clears the search |
@@ -122,15 +122,15 @@ Press `?` inside the app for this list.
 | `f` | Show / hide the file list |
 | `t` | File list as a directory tree (default) or a flat list |
 | `T` | Show only files that have review threads. The file list, `]` / `[`, `ctrl+p` and `ctrl+/` all follow the filter; press again to see every file |
-| `i` | Comments screen: every open review thread with its file and line, the code line it points at and the first comment, ordered by file. Resolved threads are hidden; `t` shows them too. `j`/`k` move, `l` or `enter` opens the thread in the diff, `h` there comes back to the list, `r` replies to the selected thread in a panel below the list, `x` resolves or unresolves it, `/` filters the list by file path, comment author or comment text (the matching comment is the one shown, `esc` clears the filter), `esc` closes it. Click a thread to select it, click again to open |
+| `i` | Comments screen: every open review thread with its file and line, the code line it points at and the first comment, ordered by file. Resolved threads are hidden; `t` shows them too. `j`/`k` move, `l` or `enter` opens the thread in the diff (`i` there comes back to the list), `r` replies to the selected thread in a panel below the list, `x` resolves or unresolves it, `/` filters the list by file path, comment author or comment text (the matching comment is the one shown, `esc` clears the filter), `esc` closes it. Click a thread to select it, click again to open |
 | `a` | Add a note on the line under the cursor, for something to come back to. You are asked for the text (what you wanted to do there); `enter` saves, `esc` cancels. Lines with a note show amber line numbers and the note in the status bar; `a` on such a line removes the note. Notes are saved per pull request alongside the viewed marks, so they are there again when you reopen the PR |
-| `A` | Notes screen: every note with its file, line and code. `j`/`k` move, `l` or `enter` jumps to the line in the diff, `h` there comes back to the list, `d` removes a note, `esc` closes |
+| `A` | Notes screen: every note with its file, line and code. `j`/`k` move, `l` or `enter` jumps to the line in the diff (`A` there comes back to the list), `d` removes a note, `esc` closes |
 
 The mouse works too: click a line to move the cursor there, drag (or `shift`+click) to select a range, and use the wheel to scroll. Dragging past the top or bottom of the pane scrolls, so a selection can be longer than the screen. A selection is both what `c` comments on and what `y` copies. In the file list, click a file to open it or a folder to fold / unfold it, and the wheel moves through the list. In the pull request list, click a PR to select it and click it again to open it.
 
 ghpr keeps mouse reporting on, which takes click-drag away from your terminal's own selection; hold `shift` while dragging to get it back (most terminals), or use `y`.
 
-When the file panel is focused in tree mode: `j`/`k` move through directories and files, `enter`, `space` or `l` on a file opens it and returns focus to the diff; on a directory `enter`/`space` toggle it, `l` expands and `h` collapses (`h` on a file jumps to its directory), `H`/`L` collapse / expand everything. From the diff, `h` brings you back to the tree. Collapsed directories show file, viewed and change counts.
+When the file panel is focused in tree mode: `j`/`k` move through directories and files, `enter`, `space` or `l` on a file opens it and returns focus to the diff; on a directory `enter`/`space` toggle it, `l` expands and `h` collapses (`h` on a file jumps to its directory), `H`/`L` collapse / expand everything. From the diff, `;` or `tab` brings you back to the tree. Collapsed directories show file, viewed and change counts.
 | `s` | Toggle inline / side-by-side diff |
 | `m` | Mark / unmark the current file as viewed. With a folder selected in the file tree, marks every file beneath it (or unmarks them all when they all are). Marking moves focus to the file tree so you can pick the next file. When every file in a folder is viewed the folder folds, and so do its parents up to the first folder with unviewed files. Fully viewed folders start folded when you open the PR. Viewed files show a ✓ in the file list and the header shows when you viewed them. Files you ticked as viewed on github.com are pulled in when the PR opens, and `m` pushes your mark back to GitHub |
 | `F` | Toggle full-file view. Fetches the file at the PR head and shows every line with the hunks in place. Comments are still limited to lines that are part of the diff, as GitHub requires |

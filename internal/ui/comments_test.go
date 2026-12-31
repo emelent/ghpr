@@ -77,7 +77,7 @@ func TestCommentsScreen(t *testing.T) {
 		t.Fatalf("8-line range fits the cap exactly: %d hidden=%d", len(lines), hidden)
 	}
 	m.Update(threadsMsg{threads: append(append([]gh.Thread{}, m.threads[:3]...), rng)})
-	// j/k/G/g move; l opens the thread in the diff and h comes back.
+	// j/k/G/g move; l opens the thread in the diff and i comes back.
 	press("j")
 	press("j")
 	press("k")
@@ -85,15 +85,19 @@ func TestCommentsScreen(t *testing.T) {
 		t.Fatalf("idx=%d", m.cmIdx)
 	}
 	press("l")
-	if m.screen != screenDiff || m.backTo != screenComments || m.fileIdx != 0 {
-		t.Fatalf("l should open the diff: screen=%v back=%v file=%d", m.screen, m.backTo, m.fileIdx)
+	if m.screen != screenDiff || m.fileIdx != 0 {
+		t.Fatalf("l should open the diff: screen=%v file=%d", m.screen, m.fileIdx)
 	}
 	if r := m.currentRow(); r == nil || r.kind != rowThread || r.thread.ID != "T1" {
 		t.Fatalf("cursor should be on T1: row=%d", m.cursor)
 	}
 	press("h")
+	if m.screen != screenDiff || m.filesFocused {
+		t.Fatalf("h should stay in the diff: screen=%v", m.screen)
+	}
+	press("i")
 	if m.screen != screenComments || m.cmIdx != 1 {
-		t.Fatalf("h should return to the comments: screen=%v idx=%d", m.screen, m.cmIdx)
+		t.Fatalf("i should return to the comments: screen=%v idx=%d", m.screen, m.cmIdx)
 	}
 	// G then enter jumps into the other file; esc from the diff does not
 	// leave the diff, esc from the list does.
@@ -106,17 +110,11 @@ func TestCommentsScreen(t *testing.T) {
 	if m.screen != screenDiff {
 		t.Fatal("esc in the diff stays in the diff")
 	}
-	press("h")
+	press("i")
 	press("esc")
-	if m.screen != screenDiff || m.hasBack() {
-		t.Fatalf("esc closes the comments screen: screen=%v back=%v", m.screen, m.backTo)
+	if m.screen != screenDiff {
+		t.Fatalf("esc closes the comments screen: screen=%v", m.screen)
 	}
-	// Without the comments screen, h at the left edge focuses the file tree.
-	press("h")
-	if m.screen != screenDiff || !m.filesFocused {
-		t.Fatal("h should focus the file tree when not coming from comments")
-	}
-	m.filesFocused = false
 	// Opening from a thread row preselects it.
 	m.selectFile(0)
 	m.cursor = 7 // T1
@@ -141,7 +139,6 @@ func TestCommentsScreen(t *testing.T) {
 		t.Fatal("clicking the selected thread opens it")
 	}
 	// No threads: i reports it and stays in the diff.
-	m.backTo = screenDiff
 	m.Update(threadsMsg{threads: nil})
 	press("i")
 	if m.screen != screenDiff || !strings.Contains(m.status, "No review threads") {
@@ -332,7 +329,7 @@ func TestCommentsSearch(t *testing.T) {
 	if m.screen != screenDiff || m.currentRow().thread.ID != "T1" {
 		t.Fatalf("l should open the match in the diff: screen=%v", m.screen)
 	}
-	press("h")
+	press("i")
 	if m.screen != screenComments || ids() != "T1" {
 		t.Fatalf("the filter should still be on: %s", ids())
 	}

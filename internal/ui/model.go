@@ -103,7 +103,6 @@ type Model struct {
 	cmSearching    bool         // the / prompt is open
 	cmIdx          int          // selected thread
 	cmScroll       int          // first visible thread
-	backTo         screen       // list screen (comments/notes) the diff was entered from; h returns there
 
 	// notes on lines (session only)
 	notes     []lineNote
@@ -1184,22 +1183,8 @@ func (m *Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.hscroll = min(m.hscroll+m.hscrollStep(), ms)
 		}
 	case "h", "left":
-		// Pan back left; at the left edge go back to the comments screen
-		// when we came from it, otherwise move into the file tree.
-		if m.hscroll > 0 {
-			m.hscroll = max(0, m.hscroll-m.hscrollStep())
-			return m, nil
-		}
-		if m.hasBack() {
-			if m.backTo == screenComments {
-				m.buildCommentList()
-			}
-			m.screen = m.backTo
-			return m, nil
-		}
-		m.showFiles = true
-		m.filesFocused = true
-		m.invalidateLayout()
+		// Pan back left; never leaves the diff.
+		m.hscroll = max(0, m.hscroll-m.hscrollStep())
 	case "ctrl+p":
 		m.openFilePicker()
 	case "ctrl+/", "ctrl+_": // legacy terminals report ctrl+/ as ctrl+_
@@ -2089,13 +2074,6 @@ func (m *Model) currentNewLine() int {
 	return 0
 }
 
-// hasBack reports whether the diff was entered from a list screen that h
-// should return to. Only the comments and notes screens qualify; the zero
-// value of backTo (the PR picker) means none.
-func (m *Model) hasBack() bool {
-	return m.backTo == screenComments || m.backTo == screenNotes || m.backTo == screenChats
-}
-
 // openSelectedPR leaves the picker for the highlighted pull request.
 func (m *Model) openSelectedPR() tea.Cmd {
 	it, ok := m.list.SelectedItem().(prItem)
@@ -2122,7 +2100,6 @@ func (m *Model) backToList() tea.Cmd {
 	m.busy = ""
 	m.status = ""
 	m.searchQ = ""
-	m.backTo = screenDiff
 	m.cmThreads = nil
 	m.notes = nil
 	m.resetAsk()
