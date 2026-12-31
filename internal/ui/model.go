@@ -68,18 +68,18 @@ const (
 )
 
 const (
-	filesPanelWidth = 34
-	inputPanelH     = 10
-	statusTimeout   = 5 * time.Second
+	inputPanelH = 10
 )
 
 // Model is the root bubbletea model.
 type Model struct {
-	client   *gh.Client
-	number   int
-	hl       *Highlighter
-	keys     *keys.Map // key bindings (defaults plus the user's keys.toml)
-	keysPath string    // where the bindings were loaded from, for the help screen
+	client        *gh.Client
+	number        int
+	hl            *Highlighter
+	keys          *keys.Map     // key bindings (defaults plus the user's config)
+	filesW        int           // configured width of the file list
+	statusTimeout time.Duration // how long status messages stay up
+	keysPath      string        // where the bindings were loaded from, for the help screen
 
 	width, height int
 	screen        screen
@@ -259,8 +259,6 @@ func New(client *gh.Client, number int, syntax string) *Model {
 		keys:        keys.Default(),
 		spinner:     sp,
 		ta:          ta,
-		showFiles:   true,
-		tree:        true,
 		collapsed:   map[string]bool{},
 		threadH:     map[int]int{},
 		spanCache:   map[int]map[*diff.Line][]Span{},
@@ -269,6 +267,7 @@ func New(client *gh.Client, number int, syntax string) *Model {
 		fullPending: map[int]bool{},
 		fullFailed:  map[int]bool{},
 	}
+	m.SetOptions(DefaultOptions())
 	d := list.NewDefaultDelegate()
 	d.Styles.SelectedTitle = d.Styles.SelectedTitle.Foreground(colAccent).BorderForeground(colAccent)
 	d.Styles.SelectedDesc = d.Styles.SelectedDesc.Foreground(colDim).BorderForeground(colAccent)
@@ -664,7 +663,7 @@ func (m *Model) setStatus(msg string, isErr bool) tea.Cmd {
 	m.statusErr = isErr
 	m.statusSeq++
 	seq := m.statusSeq
-	return tea.Tick(statusTimeout, func(time.Time) tea.Msg { return clearStatusMsg{seq} })
+	return tea.Tick(m.statusTimeout, func(time.Time) tea.Msg { return clearStatusMsg{seq} })
 }
 
 func (m *Model) loadAll() tea.Cmd {
@@ -1687,11 +1686,10 @@ func (m *Model) filesWidth() int {
 	if !m.showFiles {
 		return 0
 	}
-	w := filesPanelWidth
 	if m.width < 100 {
-		w = max(20, m.width/4)
+		return min(m.filesW, max(20, m.width/4))
 	}
-	return w
+	return min(m.filesW, m.width/2)
 }
 
 func (m *Model) diffWidth() int {
@@ -2305,9 +2303,6 @@ func (m *Model) view() string {
 	sb.WriteString(m.renderStatus(m.width))
 	return sb.String()
 }
-
-// SetSplit sets the initial diff layout.
-func (m *Model) SetSplit(v bool) { m.split = v }
 
 // SetDebugKeys shows the name of every key press in the status bar, which
 // helps find out what a terminal actually sends.

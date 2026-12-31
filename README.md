@@ -85,18 +85,61 @@ ghpr https://github.com/owner/repo/pull/42
 | `-S, --state name` | Initial picker filter: `open` (default), `closed`, `merged` or `all` |
 | `--claude path` | Claude Code CLI used by `p` (default: `claude`). Env: `GHPR_CLAUDE` |
 | `--claude-model name` | Model for `p`, e.g. `sonnet` or `opus` (default: the CLI's own). Env: `GHPR_CLAUDE_MODEL` |
+| `--config path` | Settings file to read. Env: `GHPR_CONFIG` |
+| `--init-config` | Create the settings file with every default commented out |
+| `--print-config` | Print that file and exit |
 | `--debug-keys` | Show the name of every key press in the status bar |
 | `-V, --version` | Print the version and exit |
 | `-h, --help` | Show help |
 
 Any chroma style name works for `--syntax`, for example `dracula`, `github-dark`,
-`monokai`, `nord`, `solarized-dark`. To use Solarized Dark everywhere:
+`monokai`, `nord`, `solarized-dark`. To keep a setting, put it in the [configuration file](#configuration).
+
+## Configuration
+
+Settings live in `config.toml`, in the same directory as the viewed-file state
+(`$GHPR_STATE_DIR`, or `~/Library/Application Support/ghpr` on macOS and
+`~/.config/ghpr` on Linux). Create it with every setting listed at its default
+and commented out:
 
 ```sh
-ghpr -t solarized-dark 42
-# or persist it
-export GHPR_THEME=solarized-dark
+ghpr --init-config     # never replaces an existing file
+ghpr --print-config    # print it instead
 ```
+
+Remove the `#` in front of what you want to change:
+
+```toml
+theme = "solarized-dark"
+syntax = "nord"            # chroma style; empty uses the theme's own
+list_state = "open"        # open, closed, merged, all
+
+[ui]
+split = true               # start side by side
+show_files = true
+tree = true                # false: flat file list
+files_width = 40
+tab_width = 2
+status_seconds = 5
+
+[claude]
+bin = "claude"
+model = "sonnet"
+
+[editor]
+tmux_window = "code"       # empty: do not switch window
+
+[colors]                   # replace single colours of the theme
+accent = "#ff79c6"
+add_bg = "#12331f"
+
+[keys.diff]
+focus = [";"]
+```
+
+Flags win over `GHPR_*` environment variables, which win over the file.
+`--config path` (or `GHPR_CONFIG`) reads another file. Unknown settings and bad
+values are reported at start-up. Changes apply the next time ghpr starts.
 
 ## Key bindings
 
@@ -227,27 +270,21 @@ the socket does not exist nothing happens; outside tmux only the file is sent.
 
 ### Custom key bindings
 
-Every key above can be changed in `keys.toml`, kept in the same directory as
-the viewed-file state (`$GHPR_STATE_DIR` or `<user config dir>/ghpr`). Print
-the defaults, save them there and edit the entries you want; anything left out
-keeps its default:
-
-```sh
-ghpr --print-keys > "$(ghpr --print-keys 2>&1 >/dev/null | sed 's/^# save as //')"
-```
-
-Bindings are grouped by context: `[list]`, `[diff]`, `[files]` (file panel
-focused), `[comments]`, `[notes]`, `[input]`, `[prompt]`, `[review]`, `[merge]`,
-`[pick]` and `[confirm]`. Each action takes a list of key names as
-`--debug-keys` shows them; an empty list unbinds the action:
+Every key above can be changed in the [configuration file](#configuration);
+anything left out keeps its default. Bindings are grouped by context:
+`[keys.list]`, `[keys.diff]`, `[keys.files]` (file panel focused),
+`[keys.comments]`, `[keys.notes]`, `[keys.chats]`, `[keys.input]`,
+`[keys.answer]`, `[keys.prompt]`, `[keys.review]`, `[keys.merge]`, `[keys.pick]`
+and `[keys.confirm]`. Each action takes a list of key names as `--debug-keys`
+shows them; an empty list unbinds the action:
 
 ```toml
-[diff]
+[keys.diff]
 next_file = ["n", "ctrl+n"]   # n moves to the next file…
 next      = ["ctrl+j"]        # …so the thread / match jump needs a new key
 notes     = []                # unbind
 
-[prompt]
+[keys.prompt]
 down = ["ctrl+n"]
 up   = ["ctrl+p"]
 ```
@@ -255,6 +292,10 @@ up   = ["ctrl+p"]
 A key may serve only one action per context; conflicts and unknown names are
 reported at start-up. The help screen (`?`) and the status bar hints show the
 bindings in effect. `ctrl+c` always quits.
+
+A separate `keys.toml` in the same directory (the same tables without the `keys.`
+prefix, printed by `--print-keys`) still works; `config.toml` wins where both set
+an action.
 
 ### Text entry
 

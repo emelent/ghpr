@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -77,13 +78,80 @@ func LookupTheme(name string) (Theme, bool) {
 
 // ApplyTheme installs the named theme's colours into the package palette.
 // It must be called before constructing a Model.
-func ApplyTheme(name string) error {
+func ApplyTheme(name string) error { return ApplyThemeColors(name, nil) }
+
+// ThemeColor is one named colour of a theme, as used in config.toml.
+type ThemeColor struct{ Name, Value string }
+
+// colorFields lists the theme's colours by their config.toml name.
+func (t *Theme) colorFields() []struct {
+	name string
+	v    *string
+} {
+	return []struct {
+		name string
+		v    *string
+	}{
+		{"app_bg", &t.AppBg}, {"panel_bg", &t.PanelBg}, {"bar_bg", &t.BarBg}, {"border", &t.Border},
+		{"text", &t.Text}, {"dim", &t.Dim}, {"num_fg", &t.NumFg},
+		{"accent", &t.Accent}, {"warn", &t.Warn}, {"ok", &t.OK}, {"err", &t.Err},
+		{"add_fg", &t.AddFg}, {"del_fg", &t.DelFg},
+		{"add_bg", &t.AddBg}, {"del_bg", &t.DelBg},
+		{"add_cur_bg", &t.AddCurBg}, {"del_cur_bg", &t.DelCurBg}, {"ctx_cur_bg", &t.CtxCurBg},
+		{"add_sel_bg", &t.AddSelBg}, {"del_sel_bg", &t.DelSelBg}, {"ctx_sel_bg", &t.CtxSelBg},
+		{"file_sel_bg", &t.FileSelBg}, {"thread_bg", &t.ThreadBg}, {"thread_cur_bg", &t.ThreadCurBg},
+		{"match_bg", &t.MatchBg}, {"match_fg", &t.MatchFg},
+	}
+}
+
+// ThemeColors returns the named theme's colours in display order.
+func ThemeColors(name string) []ThemeColor {
+	t, _ := LookupTheme(name)
+	var out []ThemeColor
+	for _, f := range t.colorFields() {
+		out = append(out, ThemeColor{f.name, *f.v})
+	}
+	return out
+}
+
+var hexColor = regexp.MustCompile(`^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$`)
+
+// override replaces the named colours in t.
+func (t *Theme) override(colors map[string]string) error {
+	names := make([]string, 0, len(colors))
+	for n := range colors {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	fields := map[string]*string{}
+	for _, f := range t.colorFields() {
+		fields[f.name] = f.v
+	}
+	for _, n := range names {
+		v, ok := fields[n]
+		if !ok {
+			return fmt.Errorf("unknown colour colors.%s (ghpr --print-config lists them)", n)
+		}
+		if !hexColor.MatchString(colors[n]) {
+			return fmt.Errorf("colors.%s: %q is not a #rrggbb colour", n, colors[n])
+		}
+		*v = colors[n]
+	}
+	return nil
+}
+
+// ApplyThemeColors is ApplyTheme with some of the theme's colours replaced,
+// keyed by their config.toml names.
+func ApplyThemeColors(name string, colors map[string]string) error {
 	if name == "" {
 		name = DefaultTheme
 	}
 	t, ok := LookupTheme(name)
 	if !ok {
 		return fmt.Errorf("unknown theme %q (available: %s)", name, strings.Join(ThemeNames(), ", "))
+	}
+	if err := t.override(colors); err != nil {
+		return err
 	}
 	c := lipgloss.Color
 	colAppBg, colPanelBg, colBarBg, colBorder = c(t.AppBg), c(t.PanelBg), c(t.BarBg), c(t.Border)

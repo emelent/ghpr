@@ -42,7 +42,7 @@ func NewHighlighter(name string) *Highlighter {
 
 func expandTabs(s string) string {
 	s = strings.ReplaceAll(s, "\r", "")
-	return strings.ReplaceAll(s, "\t", "    ")
+	return strings.ReplaceAll(s, "\t", strings.Repeat(" ", tabWidth))
 }
 
 // lexerFor chooses a lexer by file name, then content analysis.

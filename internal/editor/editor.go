@@ -9,8 +9,9 @@ import (
 	"strings"
 )
 
-// TmuxWindow is the window in the current tmux session that holds the editor.
-const TmuxWindow = "code"
+// TmuxWindow is the window in the current tmux session that holds the editor;
+// empty means never switch. It is set once at start-up from the config.
+var TmuxWindow = "code"
 
 // EnvSock names the environment variable that overrides the socket path
 // derived from the pull request's node id.
@@ -66,7 +67,7 @@ func Open(id string, path string, line int) error {
 	if out, err := execCommand("nvim", "--server", SockPath(id), "--remote-expr", EditExpr(path, line)).CombinedOutput(); err != nil {
 		return fmt.Errorf("nvim --remote-expr: %s", firstLine(out, err))
 	}
-	if os.Getenv("TMUX") == "" {
+	if os.Getenv("TMUX") == "" || TmuxWindow == "" {
 		return nil
 	}
 	// ":name" targets a window in the current session.

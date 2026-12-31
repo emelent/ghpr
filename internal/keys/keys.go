@@ -243,6 +243,12 @@ func (m *Map) Apply(src string) error {
 	if _, err := toml.Decode(src, &raw); err != nil {
 		return err
 	}
+	return m.ApplyTables(raw)
+}
+
+// ApplyTables merges already decoded overrides (context -> action -> key or
+// list of keys) into the map.
+func (m *Map) ApplyTables(raw map[string]map[string]any) error {
 	for ctx, actions := range raw {
 		if _, ok := m.bound[ctx]; !ok {
 			return fmt.Errorf("unknown context [%s] (contexts: %s)", ctx, strings.Join(contextNames(), ", "))
@@ -410,8 +416,16 @@ func DefaultTOML() string {
 	sb.WriteString("# and change the entries you want; anything left out keeps its default.\n")
 	sb.WriteString("# Each action takes a list of keys (an empty list unbinds it). Key names are\n")
 	sb.WriteString("# what `ghpr --debug-keys` shows: a, A, ctrl+p, shift+tab, enter, esc, up...\n")
+	sb.WriteString(TablesTOML("", ""))
+	return sb.String()
+}
+
+// TablesTOML renders the default bindings as one table per context. table
+// prefixes the table names and lead every binding ("#" comments them out).
+func TablesTOML(table, lead string) string {
+	var sb strings.Builder
 	for _, ctx := range contextNames() {
-		fmt.Fprintf(&sb, "\n# %s\n[%s]\n", contextDesc[ctx], ctx)
+		fmt.Fprintf(&sb, "\n# %s\n[%s%s]\n", contextDesc[ctx], table, ctx)
 		for _, b := range Defaults {
 			if b.Ctx != ctx {
 				continue
@@ -420,7 +434,7 @@ func DefaultTOML() string {
 			for i, k := range b.Keys {
 				quoted[i] = fmt.Sprintf("%q", k)
 			}
-			fmt.Fprintf(&sb, "%-16s = [%s]  # %s\n", b.Action, strings.Join(quoted, ", "), b.Desc)
+			fmt.Fprintf(&sb, "%s%-16s = [%s]  # %s\n", lead, b.Action, strings.Join(quoted, ", "), b.Desc)
 		}
 	}
 	return sb.String()

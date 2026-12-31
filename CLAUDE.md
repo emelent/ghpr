@@ -16,6 +16,7 @@ go test ./internal/ui -run 'TestLineNotes|TestCommentsScreen'
 go test -tags live ./internal/gh -v            # read-only checks against a public repo; needs gh login
 make fmt && go vet ./...        # CI runs gofmt -l, go vet, tests and a build (.github/workflows/ci.yml)
 make lint                       # golangci-lint, optional locally
+go run . --print-config         # dump the commented default config.toml
 go run . --print-keys           # dump default key bindings as TOML
 go run . --debug-keys 123       # show the name of each key press in the status bar
 ```
@@ -32,6 +33,7 @@ internal/gh          gh CLI wrapper: run() -> exec gh; REST via `gh api`, GraphQ
 internal/diff        unified diff parser (Parse, ParseHunks), side-by-side pairing, Expand for full-file view
 internal/ui          the whole TUI: one Model, many files split by feature
 internal/keys        key bindings: defaults table, TOML overrides, Translate()
+internal/config      config.toml: Config struct, Default, Parse (validation), Template (--init-config)
 internal/state       JSON store (viewed.json): viewed marks, last position, notes, Claude chats; keyed "owner/repo#N"
 internal/editor      Neovim hand-off (--remote-expr) + tmux window switch
 internal/claude      `claude -p --output-format json` wrapper (Ask, --resume for follow-ups; runs in the checkout with read-only tools when $NVIM_SOCK is set and HEAD is the PR head)
@@ -55,6 +57,10 @@ Syntax highlighting is chroma spans per `*diff.Line` (`highlight.go`), cached pe
 ### Key bindings (`internal/keys`)
 
 Handlers still `switch` on the *default* key names (`case "j", "down"`). `handleKey` first calls `m.keys.Translate(ctx, key)`, which maps whatever the user bound to the canonical first default key of that action, or to `keys.Unbound` for a default key the user moved away. When adding a key: add a `Binding` to `keys.Defaults` for the right context, match on its first default key in the handler, and add a `helpRow` in `renderHelp`. Status-bar hints use `m.hk(ctx, action)`. Bubbletea key names are lowercase (`f1`, `ctrl+p`); legacy terminals send ctrl+/ as `ctrl+_`.
+
+### Settings (`internal/config`)
+
+`main.go` resolves each setting as flag > `GHPR_*` env > `config.toml` > default. When adding one: add the field to `Config` (for `[ui]`, also to `ui.Options` in the same order), its default, and a line in `Template` (settings as `#name = value`, prose as `# text`); `TestTemplateMatchesDefaults` checks the template against the defaults. Theme colours are named in `Theme.colorFields`. The older `keys.toml` is still read, with `[keys.*]` applied on top.
 
 ### Async work
 
