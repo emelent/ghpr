@@ -124,3 +124,17 @@ close = ["b"]
 		t.Fatalf("hints should show the rebound key:\n%s", plain)
 	}
 }
+
+func TestSemicolonTogglesFileFocus(t *testing.T) {
+	m := newTestModel(t)
+	start := m.filesFocused
+	semi := tea.KeyPressMsg{Code: ';', Text: ";"}
+	m.handleKey(semi)
+	if m.filesFocused == start {
+		t.Fatal("; should switch focus between the file tree and the diff")
+	}
+	m.handleKey(semi)
+	if m.filesFocused != start {
+		t.Fatal("; again should switch focus back")
+	}
+}

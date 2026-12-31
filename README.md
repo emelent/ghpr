@@ -118,7 +118,7 @@ Press `?` inside the app for this list.
 | `n` / `N` | Next / previous review thread (crosses files); next / previous match while a search is active |
 | `/` | Search the current file, ignoring case. The cursor follows as you type; `enter` keeps the match, `esc` goes back. Hits are highlighted and `n` / `N` step through them; `esc` clears the search |
 | `ctrl+/` | Search every file in the diff, ignoring case. Lines containing the text exactly are listed first, then fuzzy hits where the characters appear in order (so `fprint` finds `fmt.Println`). Results show `path:line` and the matching text; `↑`/`↓` or `ctrl+j`/`ctrl+k` choose, `enter` jumps to that line, `esc` cancels. After jumping to an exact hit the query stays active as the in-file search so `n` / `N` work there |
-| `tab` | Switch focus between file list and diff |
+| `tab`, `;` | Switch focus between file list and diff |
 | `f` | Show / hide the file list |
 | `t` | File list as a directory tree (default) or a flat list |
 | `T` | Show only files that have review threads. The file list, `]` / `[`, `ctrl+p` and `ctrl+/` all follow the filter; press again to see every file |

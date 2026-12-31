@@ -77,7 +77,7 @@ var Defaults = []Binding{
 	{Diff, "prev", []string{"N"}, "previous review thread / search match"},
 	{Diff, "scroll_right", []string{"l", "right"}, "scroll right when lines overflow"},
 	{Diff, "scroll_left", []string{"h", "left"}, "scroll left; at the left edge go to the file tree (or back to the list you came from)"},
-	{Diff, "focus", []string{"tab"}, "focus file list / diff"},
+	{Diff, "focus", []string{"tab", ";"}, "focus file list / diff"},
 	{Diff, "toggle_files", []string{"f"}, "show / hide the file list"},
 	{Diff, "tree_flat", []string{"t"}, "file list: tree / flat"},
 	{Diff, "threads_only", []string{"T"}, "show only files with review threads"},
